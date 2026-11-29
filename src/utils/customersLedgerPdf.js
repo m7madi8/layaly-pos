@@ -14,11 +14,15 @@ function logoUrl() {
 /**
  * ملخص جميع العملاء مع أرصدتهم — للمراجعة المحاسبية
  */
-export function buildCustomersLedgerHtml({ customers, business, fmtMoney }) {
+export function buildCustomersLedgerHtml({ customers, business, fmtMoney, totalDebt, debtorCount }) {
   const businessName = business?.businessName || APP_NAME;
   const issuedAt = new Date().toLocaleString('ar-EG', { dateStyle: 'full', timeStyle: 'short' });
-  const sorted = [...(customers || [])].sort((a, b) => (b.balance || 0) - (a.balance || 0));
-  const totalDebt = sorted.reduce((s, c) => s + Number(c.balance || 0), 0);
+  const sorted = [...(customers || [])]
+    .filter((c) => Number(c.balance) > 0)
+    .sort((a, b) => (b.balance || 0) - (a.balance || 0));
+  const computedTotal = sorted.reduce((s, c) => s + Number(c.balance || 0), 0);
+  const displayTotal = typeof totalDebt === 'number' ? totalDebt : computedTotal;
+  const displayCount = typeof debtorCount === 'number' ? debtorCount : sorted.length;
 
   const rows = sorted
     .map(
@@ -57,6 +61,7 @@ export function buildCustomersLedgerHtml({ customers, business, fmtMoney }) {
     <div>
       <h1>ملخص حسابات العملاء (الديون)</h1>
       <p class="sub">${escapeHtml(businessName)} · ${escapeHtml(issuedAt)}</p>
+      <p class="sub">عدد المدينين: ${displayCount} · إجمالي الديون: ${escapeHtml(fmtMoney(displayTotal))}</p>
     </div>
     <img src="${escapeHtml(logoUrl())}" alt="" crossorigin="anonymous" />
   </div>
@@ -64,7 +69,7 @@ export function buildCustomersLedgerHtml({ customers, business, fmtMoney }) {
     <thead><tr><th>العميل</th><th>الجوال</th><th>رصيد الدين</th></tr></thead>
     <tbody>${rows || '<tr><td colspan="3">لا عملاء</td></tr>'}</tbody>
   </table>
-  <p class="total">إجمالي الديون: ${escapeHtml(fmtMoney(totalDebt))}</p>
+  <p class="total">إجمالي الديون: ${escapeHtml(fmtMoney(displayTotal))} · ${displayCount} عميل</p>
   <p style="margin-top:24px;font-size:11px;color:#8a958e;text-align:center">${escapeHtml(APP_NAME)} — لكشف تفصيلي لكل عميل استخدم «كشف حساب PDF» من ملف العميل</p>
 </body>
 </html>`;

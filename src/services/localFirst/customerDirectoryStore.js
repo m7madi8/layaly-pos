@@ -108,14 +108,58 @@ function storesDeleteDebtorCache(uid) {
   debtorSummaryCache.delete(uid);
 }
 
-/** Ledger PDF / exports — sequential pages (cached). */
-export async function loadAllCustomerPages(uid, { pageSize = 50, maxPages = 40 } = {}) {
-  let pages = 0;
-  while (customersHasMore(uid) && pages < maxPages) {
-    await fetchDirectoryPage(uid, KIND, { pageSize });
-    pages += 1;
+const ALL_CUSTOMERS_EXPORT_PAGE = 100;
+const ALL_CUSTOMERS_EXPORT_MAX_PAGES = 100;
+
+/**
+ * تحميل كل العملاء من Firestore للتصدير — لا يعتمد على hasMore في الذاكرة (كان يقتصر على 25).
+ */
+export async function loadAllCustomerPages(
+  uid,
+  { pageSize = ALL_CUSTOMERS_EXPORT_PAGE, maxPages = ALL_CUSTOMERS_EXPORT_MAX_PAGES } = {}
+) {
+  if (!uid) return [];
+  const customers = [];
+  let lastDoc = null;
+  let complete = false;
+
+  for (let page = 0; page < maxPages; page += 1) {
+    let q = query(
+      collection(db, 'users', uid, 'customers'),
+      orderBy('name', 'asc'),
+      limit(pageSize)
+    );
+    if (lastDoc) {
+      q = query(
+        collection(db, 'users', uid, 'customers'),
+        orderBy('name', 'asc'),
+        startAfter(lastDoc),
+        limit(pageSize)
+      );
+    }
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      complete = true;
+      break;
+    }
+    snap.docs.forEach((d) => customers.push({ id: d.id, ...d.data() }));
+    if (snap.docs.length < pageSize) {
+      complete = true;
+      break;
+    }
+    lastDoc = snap.docs[snap.docs.length - 1];
   }
-  return getDirectorySnapshot(uid, KIND);
+
+  if (!complete) {
+    throw new Error(
+      'تعذّر تحميل قائمة العملاء كاملة — العدد كبير جداً. جرّب ملف النسخ الاحتياطي أو تواصل مع الدعم.'
+    );
+  }
+
+  for (const row of customers) {
+    upsertDirectoryRecord(uid, KIND, row);
+  }
+  return customers;
 }
 
 /**

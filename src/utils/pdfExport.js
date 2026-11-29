@@ -30,6 +30,10 @@ export async function renderHtmlToPdfBlob(html) {
   });
 
   const body = iframe.contentDocument.body;
+  const docEl = iframe.contentDocument.documentElement;
+  const fullH = Math.max(body.scrollHeight, docEl.scrollHeight, body.offsetHeight, 1123);
+  iframe.style.height = `${fullH + 48}px`;
+
   const canvas = await html2canvas(body, {
     scale: 2,
     useCORS: true,

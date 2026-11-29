@@ -158,7 +158,6 @@ import {
   customersHasMore as customersDirectoryHasMore,
   loadAllCustomersWithPositiveBalance,
   fetchCustomerAuthoritative,
-  loadAllCustomerPages,
   invalidateCustomerDebtorSummary,
 } from './services/localFirst/customerDirectoryStore';
 import { mergeCustomerDirectoryRows } from './services/localFirst/customerDirectoryMerge';
@@ -3458,12 +3457,21 @@ const AppCore = () => {
     if (customersLedgerPdfLoading) return;
     setCustomersLedgerPdfLoading(true);
     try {
-      const fullList = await loadAllCustomerPages(dataUid);
-      setCustomers(fullList);
+      const full = await loadAllCustomersWithPositiveBalance(dataUid, { force: true });
+      if (full.error) {
+        throw full.error;
+      }
+      if (!full.complete) {
+        throw new Error('تعذّر تحميل كل المدينين — أعد المحاولة أو راجع اتصال الإنترنت والفهارس.');
+      }
+      const debtors = full.customers || [];
+      setCustomerDebtors(debtors);
       await downloadCustomersLedgerPdf({
-        customers: fullList,
+        customers: debtors,
         business: businessProfile,
         fmtMoney,
+        debtorCount: full.count,
+        totalDebt: full.total,
       });
     } catch (e) {
       alert(e.message || 'تعذّر إنشاء ملف PDF');
