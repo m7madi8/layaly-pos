@@ -1,0 +1,39 @@
+
+> cafe-pos@0.1.0 prebuild
+> node scripts/assert-production-env.js
+
+
+> cafe-pos@0.1.0 build
+> react-scripts build
+
+(node:39872) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Creating an optimized production build...
+Compiled successfully.
+
+File sizes after gzip:
+
+  532.03 kB  build\static\js\main.cff98561.js
+  33.55 kB   build\static\js\305.f82b0450.chunk.js
+  11.72 kB   build\static\js\812.3481e9f4.chunk.js
+  9.78 kB    build\static\css\main.687382bb.css
+  8.4 kB     build\static\js\564.dd320fab.chunk.js
+  1.77 kB    build\static\js\678.6f117463.chunk.js
+
+The bundle size is significantly larger than recommended.
+Consider reducing it with code splitting: https://goo.gl/9VhYWB
+You can also analyze the project dependencies: https://goo.gl/LeUzfb
+
+The project was built assuming it is hosted at /.
+You can control this with the homepage field in your package.json.
+
+The ..\ليالي كافي\build folder is ready to be deployed.
+You may serve it with a static server:
+
+  npm install -g serve
+  serve -s ..\ليالي كافي\build
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+

@@ -1,0 +1,56 @@
+
+> cafe-pos@0.1.0 test
+> react-scripts test --watchAll=false
+
+PASS src/utils/dashboardCashSales.test.js
+PASS src/utils/expensePaymentSource.test.js
+PASS src/services/firestoreSharedListeners.test.js
+PASS src/utils/customerAccounting.test.js
+PASS src/utils/cashShiftMath.test.js
+PASS src/utils/reportsOrdersCoverage.test.js
+PASS src/utils/cashDayPeriod.test.js
+PASS src/utils/employeeBenefitAccounting.test.js
+PASS src/utils/staffPermissions.test.js
+PASS src/utils/purchasePayment.test.js
+PASS src/utils/customerIdentity.test.js
+PASS src/services/supplierExpenseReads.test.js
+PASS src/utils/supplierAccounting.test.js
+PASS src/utils/productPricing.test.js
+PASS src/utils/checksPartyFilter.test.js
+PASS src/adminAuth.merchants.test.js
+PASS src/utils/playstationOldSessionsLogic.test.js
+PASS src/utils/partialReturnRefund.test.js
+PASS src/utils/firestoreIds.test.js
+PASS src/utils/whatsappStatement.test.js
+PASS src/utils/dashboardPeriodLabels.test.js
+PASS src/utils/businessTimezone.test.js
+PASS src/services/localFirst/activeOrdersStore.test.js
+PASS src/utils/firestoreViewDataPolicy.test.js
+PASS src/utils/testDataRemovalLogic.test.js
+PASS src/utils/orderAccounting.test.js
+PASS src/services/firestoreReadMetrics.test.js
+PASS src/utils/employeeAccounting.test.js
+PASS src/utils/dashboardSummaries.test.js
+PASS src/utils/shiftOnDuty.test.js
+PASS src/expenseConfig.parseExpenseDate.test.js
+PASS src/utils/orderReturn.test.js
+PASS src/config/validateProductionEnv.test.js
+PASS src/utils/supplierAccounting.ledger.test.js
+PASS src/utils/employeePricing.test.js
+PASS src/config/validateStagingEnv.test.js (5.027 s)
+PASS src/services/supplierProfileService.test.js (5.054 s)
+PASS src/services/secureFunctions.test.js (5.1 s)
+PASS src/utils/firestoreOrderQueries.test.js
+PASS src/services/localFirst/dashboardTodayMetricsStore.test.js (5.499 s)
+PASS src/utils/customerBalanceDisplay.test.js
+PASS src/services/localFirst/customerDirectoryMerge.test.js
+PASS src/services/localFirst/paginatedDirectoryStore.test.js (6.529 s)
+PASS src/services/firestoreSessionCleanup.test.js (6.556 s)
+PASS src/services/tenantMembershipService.test.js
+PASS src/App.test.js (10.591 s)
+
+Test Suites: 46 passed, 46 total
+Tests:       213 passed, 213 total
+Snapshots:   0 total
+Time:        18.115 s
+Ran all test suites.
