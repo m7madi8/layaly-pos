@@ -24,7 +24,134 @@ export function toWhatsAppDigits(raw) {
   return digits;
 }
 
+/**
+ * إنشاء رسالة مطالبة مالية مختصرة بالعربية
+ */
+function buildProfessionalArabicStatement({
+  customer,
+  orders = [],
+  business,
+  fmtMoney,
+  totals,
+  legacyDebtTotal = 0,
+}) {
+  const businessName = business?.businessName || APP_NAME;
+  const customerName = customer?.name || 'العميل المحترم';
+  const balance = Number(customer?.balance || 0);
+
+  const lines = [];
+
+  // التحية المباشرة
+  lines.push(`السيد/ ${customerName} المحترم،`);
+  lines.push('');
+  lines.push(`نود تذكيركم بأن الرصيد المستحق عليكم لدى ${businessName} هو:`);
+  lines.push('');
+  lines.push(`**${fmtMoney(balance)}**`);
+  lines.push('');
+  lines.push('نرجو التكرم بتسوية المبلغ المستحق.');
+  lines.push('');
+  lines.push('شكراً لثقتكم وتعاونكم.');
+  lines.push('');
+  lines.push(businessName);
+
+  return lines.join('\n');
+}
+
+/**
+ * إنشاء رسالة مطالبة مالية مختصرة بالإنجليزية
+ */
+function buildProfessionalEnglishStatement({
+  customer,
+  orders = [],
+  business,
+  fmtMoney,
+  totals,
+  legacyDebtTotal = 0,
+}) {
+  const businessName = business?.businessName || APP_NAME;
+  const customerName = customer?.name || 'Valued Customer';
+  const balance = Number(customer?.balance || 0);
+
+  const lines = [];
+
+  // Direct greeting
+  lines.push(`Dear ${customerName},`);
+  lines.push('');
+  lines.push(`This is a reminder that your outstanding balance with ${businessName} is:`);
+  lines.push('');
+  lines.push(`**${fmtMoney(balance)}**`);
+  lines.push('');
+  lines.push('Please settle the outstanding amount at your earliest convenience.');
+  lines.push('');
+  lines.push('Thank you for your trust and cooperation.');
+  lines.push('');
+  lines.push(businessName);
+
+  return lines.join('\n');
+}
+
+/**
+ * إنشاء رسالة كشف حساب احترافية (دعم العربية والإنجليزية)
+ *
+ * @param {Object} params - معاملات الدالة
+ * @param {Object} params.customer - بيانات العميل (الاسم، الرصيد، إلخ)
+ * @param {Array} params.orders - قائمة الطلبات
+ * @param {Object} params.business - بيانات الشركة (اسم الشركة)
+ * @param {Function} params.fmtMoney - دالة تنسيق المال
+ * @param {Object} params.totals - الإجماليات (totalPurchases, totalCash, totalDiscounts, إلخ)
+ * @param {number} params.legacyDebtTotal - الدين القديم
+ * @param {string} params.language - اللغة ('ar' للعربية، 'en' للإنجليزية) - الافتراضي 'ar'
+ *
+ * @returns {string} نص الرسالة المُجهّز للإرسال عبر واتساب
+ *
+ * @example
+ * const text = buildCustomerStatementWhatsAppText({
+ *   customer: { name: 'محمد أحمد', balance: 196 },
+ *   orders: [...],
+ *   business: { businessName: 'ليالي كافيه' },
+ *   fmtMoney: (amount) => `${amount} ₪`,
+ *   totals: { totalPurchases: 500, totalCash: 304, totalDiscounts: 0 },
+ *   legacyDebtTotal: 0,
+ *   language: 'ar'
+ * });
+ */
 export function buildCustomerStatementWhatsAppText({
+  customer,
+  orders = [],
+  business,
+  fmtMoney,
+  totals,
+  legacyDebtTotal = 0,
+  language = 'ar', // 'ar' for Arabic, 'en' for English
+}) {
+  // استخدام الرسالة الاحترافية الجديدة
+  if (language === 'en') {
+    return buildProfessionalEnglishStatement({
+      customer,
+      orders,
+      business,
+      fmtMoney,
+      totals,
+      legacyDebtTotal,
+    });
+  }
+
+  // الافتراضي: العربية
+  return buildProfessionalArabicStatement({
+    customer,
+    orders,
+    business,
+    fmtMoney,
+    totals,
+    legacyDebtTotal,
+  });
+}
+
+/**
+ * الرسالة القديمة البسيطة (للتوافق مع الكود القديم - يمكن إزالتها لاحقاً)
+ * @deprecated استخدم buildCustomerStatementWhatsAppText بدلاً منها
+ */
+export function buildSimpleCustomerStatementWhatsAppText({
   customer,
   orders = [],
   business,
